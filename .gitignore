@@ -1,0 +1,13 @@
+# Build output
+build/
+dist/
+*.app
+*.dmg
+
+# macOS
+.DS_Store
+
+# Personal data (the app keeps its data in ~/Library/Application Support, never here)
+data.json
+*.csv
+*.pdf
