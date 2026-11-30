@@ -163,8 +163,6 @@ struct ContentView: View {
 
             Divider()
             HStack(spacing: 6) {
-                Text("\(SystemInfo.appName) · \(SystemInfo.author)")
-                    .font(.caption2).foregroundStyle(.secondary)
                 VersionButton()
                 Spacer()
                 Button(L("quit")) { NSApplication.shared.terminate(nil) }
