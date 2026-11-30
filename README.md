@@ -31,7 +31,7 @@ Most battery apps show the numbers macOS already knows: percent, cycles and heal
   - Alerts for heat and for drain during sleep (a sign that something keeps your Mac awake).
   - A monthly calibration reminder.
 - **It shows which apps drain the battery,** in watts, without needing root.
-- **Free and open source (MIT).** No subscription, no in-app purchases, no trial, no ads, no account and no tracking. All data stays on your Mac.
+- **Free and open source (MIT).** No subscription, no ads, no account and no tracking. All data stays on your Mac. The optional Pro features are a one-time purchase.
 - **Native, small and fast.** A ~2.5 MB universal app for Apple Silicon and Intel, written in Swift and SwiftUI, in 14 languages, with light and dark mode.
 - **Your data is yours.** Export everything to CSV, or get a monthly PDF report.
 
@@ -74,7 +74,9 @@ My Battery 3.0 includes **My Battery Pro** features. You can try them free for 1
 
 Everything else in My Battery stays free, forever, also after the trial ends.
 
-**How to buy:** write to me at dejan.njegic@hotmail.com and I'll send you a license key.
+**How to buy:** click **Buy Pro** in **Settings › My Battery Pro**. You pay once through Polar (polar.sh) and get your license key right after the payment. Paste it into the app and Pro is unlocked.
+
+One key works on one Mac. To move it to another Mac, click **Remove key** on the old one first.
 
 *The Pro features are not open source. This repository contains the free part of My Battery under the MIT license. The release downloads include the Pro features.*
 
@@ -134,10 +136,10 @@ All your data stays on your Mac, in `~/Library/Application Support/MyBattery/dat
 
 The app connects to GitHub (`api.github.com` and `github.com` release downloads) to check for and download updates. You can turn this off in **Settings › Updates**.
 
-Only if you choose to send a rating (My Battery Pro), it is sent to me by e-mail through formsubmit.co. The rating contains:
-- your stars and comment, and your e-mail address only if you enter one;
-- the app version, Mac model, macOS version and app language;
-- an anonymous Mac ID (a one-way hash; the serial number never leaves your Mac).
+If you enter a license key (My Battery Pro), the app checks it with Polar (`api.polar.sh`), the shop that sells the keys: once when you activate it, then about once a day, and once more if you remove it. This check sends:
+- the license key;
+- your Mac's name and model, so you can recognise the Mac among your activations;
+- an anonymous Mac ID (a one-way hash; the serial number never leaves your Mac) and the app version.
 
 There are no analytics and no accounts, and nothing else is ever sent.
 
@@ -174,7 +176,7 @@ Većina aplikacija za bateriju pokazuje ono što macOS već zna: procente, ciklu
   - upozorenja na toplotu i na pražnjenje tokom spavanja
   - podsetnik za kalibraciju
 - **Koje aplikacije najviše troše,** u vatima.
-- **Besplatna i otvorenog koda:** bez pretplate, kupovina u aplikaciji, probnog perioda, reklama, naloga i praćenja. Svi podaci ostaju na tvom Macu.
+- **Besplatna i otvorenog koda:** bez pretplate, reklama, naloga i praćenja. Svi podaci ostaju na tvom Macu. Dodatne Pro funkcije se plaćaju jednom.
 - **Mala i brza:** oko 2,5 MB, za Apple Silicon i Intel, na 14 jezika.
 - **Izvoz podataka:** CSV i mesečni PDF izveštaj.
 
@@ -190,6 +192,6 @@ Za uključivanje štednje iz aplikacije macOS jednom traži administratorsku loz
 
 **Privatnost**
 
-Svi podaci ostaju na tvom Macu. Aplikacija se povezuje sa GitHub-om radi provere i preuzimanja ažuriranja, a ocena (My Battery Pro) se šalje samo ako je sam pošalješ, preko formsubmit.co. To se može isključiti u Podešavanja › Ažuriranja. Nema analitike ni naloga, i nikakvi lični podaci se ne šalju. Putanje navedene ovde su standardne macOS lokacije koje se prave na Macu svakog korisnika ("~" je korisnikov početni folder).
+Svi podaci ostaju na tvom Macu. Aplikacija se povezuje sa GitHub-om radi provere i preuzimanja ažuriranja. Proveru ažuriranja možeš isključiti u Podešavanja › Ažuriranja. Ako uneseš Pro ključ, aplikacija ga proverava kod Polar-a (api.polar.sh), gde se ključevi kupuju: pri aktivaciji, zatim otprilike jednom dnevno i pri uklanjanju ključa. Tada šalje ključ, ime i model Maca, anonimni ID Maca i verziju aplikacije. Nema analitike ni naloga, i ništa drugo se ne šalje. Putanje navedene ovde su standardne macOS lokacije koje se prave na Macu svakog korisnika ("~" je korisnikov početni folder).
 
 **Kontakt:** dejan.njegic@hotmail.com
