@@ -66,6 +66,7 @@ My Battery 3.0 includes **My Battery Pro** features. You can try them free for 1
 - **Charge limit.** Keep the battery at a level you choose, such as 80%, to slow down battery aging. It needs a Mac with Apple Silicon.
 - **Heat protection, top up and discharge.** Pause charging when the battery is warm, charge to 100% once for a trip, or run down to the limit while plugged in.
 - **Calibration, schedule, MagSafe light and power flow.** Calibrate the battery on demand or every month, charge to 100% on a chosen day and time, show the charge state on the MagSafe light, and see how power flows between the charger, the Mac and the battery.
+- **Car look and electricity cost.** Switch the app to a car-dashboard look, and see how much energy your Mac draws from the charger, what it costs, the CO₂ for your country and how much the charge limit saves.
 - **Quick control.** Change the limit right from the menu bar (80 / 90 / 100%), or from Shortcuts with the "Open URL" action:
   - `mybattery://limit?value=80`: set the limit (50 to 95; `100` turns it off)
   - `mybattery://topup`: charge to 100% once
