@@ -105,7 +105,7 @@ You only have to do this once.
 
 ## Updates
 
-From version 2.7, My Battery updates itself. Once a day it checks the [latest release](../../releases/latest) on GitHub. If a newer version is there, it downloads the `.dmg` over HTTPS and checks it against the `.sha256` file published with the release. Only if the two match does it replace the app and restart. Your data is never touched.
+My Battery updates itself. It checks right after it is installed and then once a week the [latest release](../../releases/latest) on GitHub. If a newer version is there, it downloads the `.dmg` over HTTPS and checks it against the `.sha256` file published with the release. Only if the two match does it replace the app and restart. Your data is never touched.
 
 You can turn automatic checking or installing off, or check manually, in **Settings › Updates**.
 

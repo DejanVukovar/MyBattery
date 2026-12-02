@@ -26,10 +26,30 @@ final class Updater: ObservableObject {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
-    /// Called on launch and from the regular tick; checks at most once a day.
+    static let weekly: TimeInterval = 7 * 86400
+    private var timer: Timer?
+
+    /// Schedule: right away on the first launch after install (no lastUpdateCheck yet), then once
+    /// every 7 days, evaluated a few seconds after launch, hourly and on wake from sleep.
+    /// The manual check (version button) also updates lastUpdateCheck.
+    func start() {
+        guard timer == nil else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.checkIfDue() }
+        let t = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.checkIfDue() }
+        }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification,
+                                                          object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.checkIfDue() }
+        }
+    }
+
+    /// Checks when there was never a check, or 7 days have passed since the last one.
     func checkIfDue() {
         guard Settings.bool(Settings.autoCheckUpdates, default: true) else { return }
-        if let last = lastCheck, Date().timeIntervalSince(last) < 86400 { return }
+        if let last = lastCheck, Date().timeIntervalSince(last) < Self.weekly { return }
         Task { await check(installIfFound: Settings.bool(Settings.autoInstallUpdates, default: true)) }
     }
 

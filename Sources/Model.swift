@@ -224,6 +224,41 @@ enum Fmt {
     }
 }
 
+/// What the menu bar item shows: any combination, in this fixed order. Text items are joined with " · ".
+/// Stored as a comma list under "menuBarItems"; replaces the single "menuBarStyle" choice (3.5.1).
+enum MenuBarItems {
+    static let key = "menuBarItems"
+    static let order = ["symbol", "percent", "remaining", "today", "since", "watts"]
+
+    static func parse(_ s: String) -> Set<String> { Set(s.split(separator: ",").map(String.init)) }
+    static func join(_ items: Set<String>) -> String { order.filter(items.contains).joined(separator: ",") }
+
+    /// The old single style mapped to the same look.
+    static func fromStyle(_ style: String) -> [String] {
+        switch style {
+        case "symbol": return ["symbol"]
+        case "percent": return ["percent"]
+        case "symbolPercent": return ["symbol", "percent"]
+        case "remaining": return ["symbol", "remaining"]
+        case "since": return ["symbol", "since"]
+        case "today": return ["symbol", "today"]
+        case "percentRemaining": return ["symbol", "percent", "remaining"]
+        case "percentSince": return ["symbol", "percent", "since"]
+        case "watts": return ["watts"]
+        case "percentWatts": return ["percent", "watts"]
+        case "symbolWatts": return ["symbol", "watts"]
+        default: return ["symbol", "percent", "today"]   // "percentToday", the old default
+        }
+    }
+
+    /// First launch with 3.5.1: keep the look the user had.
+    static func migrate() {
+        let d = UserDefaults.standard
+        guard d.string(forKey: key) == nil else { return }
+        d.set(fromStyle(d.string(forKey: Settings.menuBarStyle) ?? "percentToday").joined(separator: ","), forKey: key)
+    }
+}
+
 /// UserDefaults keys and defaults.
 enum Settings {
     static let language = "language"

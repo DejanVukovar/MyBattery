@@ -282,6 +282,7 @@ final class Tracker: ObservableObject {
         let t = Timer(timeInterval: 30, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(t, forMode: .common)
         timer = t
+        Task { @MainActor in Updater.shared.start() }
 
         let nc = NSWorkspace.shared.notificationCenter
         nc.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
@@ -345,7 +346,6 @@ final class Tracker: ObservableObject {
         calibrationReminderIfDue(now: now)
         autoLowPower(state: state, percent: p)
         monthlyPDFIfDue()
-        Task { @MainActor in Updater.shared.checkIfDue() }
         if let t = d?.temperature { checkHeat(t) }
         if state == .battery && lastState != .battery { energy.reset(at: now) }
         let used = energy.sample(onBattery: state == .battery, at: now)

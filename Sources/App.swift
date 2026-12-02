@@ -7,8 +7,9 @@ struct MyBatteryApp: App {
 
     init() {
         Migration.run() // before anything reads settings or data
+        MenuBarItems.migrate()
     }
-    @AppStorage(Settings.menuBarStyle) private var style = "percentToday"
+    @AppStorage(MenuBarItems.key) private var itemList = "symbol,percent,today"
     @AppStorage(Settings.language) private var lang = "en"
 
     var body: some Scene {
@@ -22,31 +23,41 @@ struct MyBatteryApp: App {
 
     @ViewBuilder private var menuBarLabel: some View {
         let d = tracker.details
-        let percent = d.map { "\($0.percent)%" } ?? ""
-        let today = Fmt.duration(tracker.today.batterySeconds)
-        switch style {
-        case "symbol":
-            menuIcon(d)
-        case "percent":
-            Text(percent)
-        case "symbolPercent":
-            HStack(spacing: 3) { menuIcon(d); Text(percent) }
-        case "remaining":
-            HStack(spacing: 3) { menuIcon(d); Text(remainingShort(d)) }
-        case "since":
-            HStack(spacing: 3) { menuIcon(d); Text(tracker.openSession.map { Fmt.duration($0.elapsed(at: Date())) } ?? percent) }
-        case "today":
-            HStack(spacing: 3) { menuIcon(d); Text(today) }
-        case "percentRemaining":
-            HStack(spacing: 3) { menuIcon(d); Text(percentAndRemaining(d)) }
-        case "percentSince":
-            HStack(spacing: 3) {
-                menuIcon(d)
-                Text(tracker.openSession.map { "\(percent) · " + Fmt.clock(minutes: Int($0.elapsed(at: Date()) / 60)) } ?? percent)
-            }
-        default:
-            HStack(spacing: 3) { menuIcon(d); Text("\(percent) · \(today)") }
+        let items = MenuBarItems.parse(itemList)
+        let watts = false
+        let texts = menuTexts(d, items, watts: watts)
+        // Nothing checked (or nothing to show): the symbol, so the item never disappears.
+        let symbol = items.contains("symbol") || texts.isEmpty
+        HStack(spacing: 3) {
+            if symbol { menuIcon(d) } else if watts { Image(systemName: "bolt.fill") }
+            if !texts.isEmpty { Text(texts.joined(separator: " · ")) }
         }
+    }
+
+    /// The text items in menu bar order: percent, remaining, today, since, watts.
+    private func menuTexts(_ d: BatteryDetails?, _ items: Set<String>, watts: Bool) -> [String] {
+        let percent = d.map { "\($0.percent)%" } ?? ""
+        let hasPercent = items.contains("percent")
+        var t: [String] = []
+        if hasPercent, !percent.isEmpty { t.append(percent) }
+        if items.contains("remaining") {
+            // Time to empty on battery, time to full while charging; else percent (if not shown already).
+            if let m = remainingMinutes(d) { t.append(Fmt.clock(minutes: m)) } else if !hasPercent, !percent.isEmpty { t.append(percent) }
+        }
+        if items.contains("today") { t.append(Fmt.duration(tracker.today.batterySeconds)) }
+        if items.contains("since") {
+            // On battery: time since unplugged; otherwise percent (if not shown already).
+            if let s = tracker.openSession { t.append(Fmt.duration(s.elapsed(at: Date()))) }
+            else if !hasPercent, !percent.isEmpty, !t.contains(percent) { t.append(percent) }
+        }
+        return t
+    }
+
+    private func remainingMinutes(_ d: BatteryDetails?) -> Int? {
+        guard let d else { return nil }
+        if d.onBattery { return d.timeToEmpty }
+        if d.isCharging { return d.timeToFull }
+        return nil
     }
 
     /// Battery symbol; yellow (like on iPhone) while Low Power Mode is on.
@@ -59,21 +70,6 @@ struct MyBatteryApp: App {
         else { return Image(systemName: name) }
         img.isTemplate = false
         return Image(nsImage: img)
-    }
-
-    /// "72% · 3:40": time to empty on battery, time to full while charging, just % when full.
-    private func percentAndRemaining(_ d: BatteryDetails?) -> String {
-        guard let d else { return "" }
-        if d.onBattery, let m = d.timeToEmpty { return "\(d.percent)% · \(Fmt.clock(minutes: m))" }
-        if d.isCharging, let m = d.timeToFull { return "\(d.percent)% · \(Fmt.clock(minutes: m))" }
-        return "\(d.percent)%"
-    }
-
-    private func remainingShort(_ d: BatteryDetails?) -> String {
-        guard let d else { return "" }
-        if d.onBattery, let m = d.timeToEmpty { return Fmt.clock(minutes: m) }
-        if d.isCharging, let m = d.timeToFull { return Fmt.clock(minutes: m) }
-        return "\(d.percent)%"
     }
 }
 

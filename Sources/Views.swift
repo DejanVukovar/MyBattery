@@ -441,7 +441,7 @@ struct SettingsView: View {
     @State private var modeMessage: String?
     @State private var exportMessage: String?
     @AppStorage(Settings.language) private var lang = "en"
-    @AppStorage(Settings.menuBarStyle) private var style = "percentToday"
+    @AppStorage(MenuBarItems.key) private var menuItems = "symbol,percent,today"
     @AppStorage(Settings.tempUnit) private var tempUnit = "c"
     @AppStorage(Settings.notifyFull) private var notifyFull = true
     @AppStorage(Settings.notify80) private var notify80 = false
@@ -451,6 +451,19 @@ struct SettingsView: View {
     @AppStorage(Settings.notifyWeekly) private var notifyWeekly = true
     @State private var launchAtLogin = LoginItem.isEnabled
     @State private var loginError: String?
+
+    /// One menu bar checkbox; the items are stored as a comma list in menu bar order.
+    private func menuItem(_ id: String, _ title: String) -> some View {
+        Toggle(title, isOn: Binding(
+            get: { MenuBarItems.parse(menuItems).contains(id) },
+            set: { on in
+                var set = MenuBarItems.parse(menuItems)
+                if on { set.insert(id) } else { set.remove(id) }
+                menuItems = MenuBarItems.join(set)
+            }))
+        .toggleStyle(.checkbox)
+        .lineLimit(1)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -503,16 +516,16 @@ struct SettingsView: View {
                 ForEach(Lang.allCases) { l in Text(l.nativeName).tag(l.rawValue) }
             }
 
-            Picker(L("menu_bar"), selection: $style) {
-                Text(L("mb_percent_today")).tag("percentToday")
-                Text(L("mb_symbol_percent")).tag("symbolPercent")
-                Text(L("mb_percent")).tag("percent")
-                Text(L("mb_symbol")).tag("symbol")
-                Text(L("mb_remaining")).tag("remaining")
-                Text(L("mb_today")).tag("today")
-                Text(L("mb_since")).tag("since")
-                Text(L("mb_percent_remaining")).tag("percentRemaining")
-                Text(L("mb_percent_since")).tag("percentSince")
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L("menu_bar"))
+                LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                          alignment: .leading, spacing: 4) {
+                    menuItem("symbol", L("mb_symbol"))
+                    menuItem("percent", L("mb_percent"))
+                    menuItem("remaining", L("mb_remaining"))
+                    menuItem("today", L("mb_today"))
+                    menuItem("since", L("mb_since"))
+                }
             }
 
             Picker(L("temp_unit"), selection: $tempUnit) {
