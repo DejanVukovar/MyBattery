@@ -70,7 +70,8 @@ final class HogAlert: NSObject, UNUserNotificationCenterDelegate {
                 }
             case "IGNORE":
                 if !name.isEmpty, !Self.ignored.contains(name) { Self.ignored.append(name) }
-            default: break
+            default:
+                if info["open"] as? String == "popover" { HotKeys.togglePopover() }
             }
             done()
         }
