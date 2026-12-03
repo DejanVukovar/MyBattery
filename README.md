@@ -84,11 +84,12 @@ One key works on one Mac. To move it to another Mac, click **Remove key** on the
 ## Requirements
 
 - macOS 13 Ventura or later. The glass look needs macOS 26 or later.
-- A Mac laptop with a battery, either Apple Silicon or Intel. The app is a universal binary.
+- A Mac with Apple Silicon or Intel. The app is a universal binary.
+- **MacBook features need a battery.** On desktop Macs (Mac mini, iMac, Mac Studio, Mac Pro) My Battery runs in limited mode: it says "No battery detected", hides the battery features and shows what works without a battery instead: the Mac's power draw right now (also in the menu bar), a one-hour power chart, electricity used per day and month with cost and CO₂ (Pro), CPU, GPU and memory use, temperatures, fan speed, the apps using the most power, Keep awake (Pro) and system info.
 
 ## Install
 
-1. Download `MyBattery-x.y.dmg` from [Releases](../../releases).
+1. Download `MyBattery-x.y.dmg` from [Releases](../../releases). Download the .dmg. The .sha256 is only for verifying the file.
 2. Open it and drag **My Battery** into **Applications**.
 3. Start My Battery from Applications. It runs in the menu bar and has no Dock icon.
 
@@ -181,9 +182,11 @@ Većina aplikacija za bateriju pokazuje ono što macOS već zna: procente, ciklu
 - **Mala i brza:** oko 2,5 MB, za Apple Silicon i Intel, na 14 jezika.
 - **Izvoz podataka:** CSV i mesečni PDF izveštaj.
 
+**Mac bez baterije:** funkcije za MacBook traže bateriju. Na stonim Mac-ovima (Mac mini, iMac, Mac Studio, Mac Pro) aplikacija radi u ograničenom režimu: javlja da baterija nije pronađena, sakriva funkcije baterije i umesto njih prikazuje trenutnu potrošnju struje celog Maca (i u meni traci), grafikon za poslednji sat, potrošenu struju po danu i mesecu sa cenom i CO₂ (Pro), opterećenje procesora, grafike i memorije, temperature, brzinu ventilatora, aplikacije koje najviše troše, Keep awake (Pro) i informacije o sistemu.
+
 **Instalacija**
 
-1. Preuzmi `.dmg` iz [Releases](../../releases), otvori ga i prevuci **My Battery** u **Applications**.
+1. Preuzmi `.dmg` iz [Releases](../../releases), otvori ga i prevuci **My Battery** u **Applications**. Preuzmi .dmg; fajl .sha256 služi samo za proveru preuzetog fajla.
 2. Pri prvom pokretanju macOS će upozoriti da aplikacija nije potpisana.
 3. Idi u **System Settings › Privacy & Security** i klikni **Open Anyway** pored poruke o "My Battery". To se radi samo jednom.
 
