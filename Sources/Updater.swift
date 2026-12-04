@@ -22,18 +22,69 @@ final class Updater: ObservableObject {
     @Published private(set) var lastCheck: Date? = UserDefaults.standard.object(forKey: Settings.lastUpdateCheck) as? Date
     private var latest: (version: String, dmg: URL, sha: URL, name: String)?
 
-    static var currentVersion: String {
+    /// The version shown to people (e.g. "3.6").
+    static var displayVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
-    static let weekly: TimeInterval = 7 * 86400
+    /// The version the updater compares with the release tag. A corrected build of the same version
+    /// gets a letter (Info.plist MBUpdateVersion "3.6a", release tag v3.6a) while it still shows "3.6".
+    static var currentVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "MBUpdateVersion") as? String ?? displayVersion
+    }
+
+    /// "3.6a" → "3.6" for display.
+    static func shown(_ v: String) -> String {
+        v.split(separator: ".").map { String($0.prefix { $0.isNumber }) }.joined(separator: ".")
+    }
+
+    static let frequencyKey = "updateEveryHours"   // 6 (default, ~4x a day), 24 or 168
+    static let windowKey = "updateWindow"          // 0 any time, 1 night 0-6, 2 morning 6-12, 3 afternoon 12-18, 4 evening 18-24
+    static var checkEvery: TimeInterval {
+        let h = UserDefaults.standard.object(forKey: frequencyKey) as? Int ?? 6
+        return Double([6, 24, 168].contains(h) ? h : 6) * 3600
+    }
+    /// The chosen time of day for automatic installs (a manual install works any time).
+    static func inWindow(_ date: Date = Date()) -> Bool {
+        let w = UserDefaults.standard.integer(forKey: windowKey)
+        guard (1...4).contains(w) else { return true }
+        let h = Calendar.current.component(.hour, from: date)
+        return h >= (w - 1) * 6 && h < w * 6
+    }
+    static let featureWait: TimeInterval = 7 * 86400         // new feature versions: once a week
+    static let weekly: TimeInterval = featureWait
+    private static let featureSinceKey = "updateFeatureSince"  // "3.6|<unix time>": when this x.y first ran
     private var timer: Timer?
 
-    /// Schedule: right away on the first launch after install (no lastUpdateCheck yet), then once
-    /// every 7 days, evaluated a few seconds after launch, hourly and on wake from sleep.
+    /// "3.6.1", "3.6a" → "3.6": the feature version (first two numbers).
+    static func featureVersion(_ v: String) -> String {
+        shown(v).split(separator: ".").prefix(2).map(String.init).joined(separator: ".")
+    }
+
+    /// A fix of the version we run (3.6 → 3.6.1, 3.6a) installs right away; a new feature version
+    /// (3.6 → 3.7) only once this feature version has been in use for a week.
+    static func installsNow(_ latest: String) -> Bool {
+        if featureVersion(latest) == featureVersion(currentVersion) { return true }
+        return Date().timeIntervalSince(featureSince) >= featureWait
+    }
+
+    /// When the current feature version (x.y) first ran on this Mac.
+    static var featureSince: Date {
+        let d = UserDefaults.standard, mine = featureVersion(currentVersion)
+        let p = (d.string(forKey: featureSinceKey) ?? "").split(separator: "|")
+        if p.count == 2, String(p[0]) == mine, let t = Double(p[1]) { return Date(timeIntervalSince1970: t) }
+        let now = Date()
+        d.set("\(mine)|\(now.timeIntervalSince1970)", forKey: featureSinceKey)
+        return now
+    }
+
+    /// Schedule: right away on the first launch after install (no lastUpdateCheck yet), then about every
+    /// 6 hours, evaluated a few seconds after launch, hourly and on wake from sleep. Fixes (3.6.1) install
+    /// at once; a new feature version (3.7) installs once the current one has run for a week.
     /// The manual check (version button) also updates lastUpdateCheck.
     func start() {
         guard timer == nil else { return }
+        _ = Self.featureSince
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.checkIfDue() }
         let t = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.checkIfDue() }
@@ -46,14 +97,20 @@ final class Updater: ObservableObject {
         }
     }
 
-    /// Checks when there was never a check, or 7 days have passed since the last one.
+    /// Checks when there was never a check, or 6 hours have passed since the last one.
     func checkIfDue() {
         guard Settings.bool(Settings.autoCheckUpdates, default: true) else { return }
-        if let last = lastCheck, Date().timeIntervalSince(last) < Self.weekly { return }
-        Task { await check(installIfFound: Settings.bool(Settings.autoInstallUpdates, default: true)) }
+        // An update found earlier, waiting for the chosen time of day.
+        if case .available = status, let l = latest, Settings.bool(Settings.autoInstallUpdates, default: true),
+           Self.inWindow(), Self.installsNow(l.version) {
+            Task { await install() }
+            return
+        }
+        if let last = lastCheck, Date().timeIntervalSince(last) < Self.checkEvery { return }
+        Task { await check(installIfFound: Settings.bool(Settings.autoInstallUpdates, default: true), automatic: true) }
     }
 
-    func check(installIfFound: Bool) async {
+    func check(installIfFound: Bool, automatic: Bool = false) async {
         guard status != .checking && status != .installing else { return }
         status = .checking
         do {
@@ -84,8 +141,8 @@ final class Updater: ObservableObject {
                 throw UpdateError.message(L("update_unverified"))
             }
             latest = (version, dmgURL, shaURL, dmgName)
-            status = .available(version)
-            if installIfFound { await install() }
+            status = .available(Self.shown(version))
+            if installIfFound && (!automatic || (Self.installsNow(version) && Self.inWindow())) { await install() }
         } catch {
             markChecked()
             status = .failed(Self.describe(error))
@@ -164,11 +221,20 @@ final class Updater: ObservableObject {
     }
 
     /// "2.10" > "2.9"; missing parts count as 0.
+    /// Compares versions like 3.2.3, 3.2.3a, 3.2.4: numbers first, then a letter suffix ("" < "a" < "b").
+    /// So 3.2.4 > 3.2.3a > 3.2.3 > 3.2.2.
     static func isNewer(_ a: String, than b: String) -> Bool {
-        let pa = a.split(separator: ".").map { Int($0) ?? 0 }, pb = b.split(separator: ".").map { Int($0) ?? 0 }
+        func parts(_ v: String) -> [(Int, String)] {
+            v.split(separator: ".").map { c in
+                let digits = c.prefix { $0.isNumber }
+                return (Int(digits) ?? 0, String(c.dropFirst(digits.count)).lowercased())
+            }
+        }
+        let pa = parts(a), pb = parts(b)
         for i in 0..<max(pa.count, pb.count) {
-            let x = i < pa.count ? pa[i] : 0, y = i < pb.count ? pb[i] : 0
-            if x != y { return x > y }
+            let x = i < pa.count ? pa[i] : (0, ""), y = i < pb.count ? pb[i] : (0, "")
+            if x.0 != y.0 { return x.0 > y.0 }
+            if x.1 != y.1 { return x.1 > y.1 }
         }
         return false
     }

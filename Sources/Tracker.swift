@@ -306,7 +306,7 @@ final class Tracker: ObservableObject {
     }
 
     func tick() {
-        guard sleepStart == nil else { return } // sleep time is handled on wake
+        if sleepStart != nil { powerChangedWhileSleeping(); return } // sleep time is handled on wake
         let now = Date()
         let d = BatteryReader.read()
         let state = d?.state ?? .none
@@ -370,6 +370,30 @@ final class Tracker: ObservableObject {
         lastLowPowerFlag = ProcessInfo.processInfo.isLowPowerModeEnabled
         details = d
         if changed || now.timeIntervalSince(lastSave) > 120 { save() }
+    }
+
+    /// The charger can be unplugged (or plugged in) in the seconds between "going to sleep" and the actual
+    /// sleep, e.g. lid closed, then the cable pulled. The session must start (or end) then, not at wake.
+    private func powerChangedWhileSleeping() {
+        guard let start = sleepStart, let d = BatteryReader.read() else { return }
+        let p = d.percent
+        let now = Date()
+        if sleepState != .battery, d.state == .battery {
+            if !store.sessions.contains(where: { $0.isOpen }) { startSession(at: now, percent: p) }
+        } else if sleepState == .battery, d.state != .battery, d.state != .none {
+            addTime(state: .battery, from: start, to: now, asleep: true)
+            if let i = store.sessions.lastIndex(where: { $0.isOpen }) {
+                store.sessions[i].sleepSeconds += now.timeIntervalSince(start)
+            }
+            closeSession(at: now, percent: p)
+        } else { return }
+        sleepStart = now
+        sleepState = d.state
+        sleepPercent = p
+        lastState = d.state
+        lastPercent = p
+        lastTick = now
+        save()
     }
 
     private func willSleep() {

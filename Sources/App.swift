@@ -315,7 +315,7 @@ struct VersionButton: View {
     var body: some View {
         Button { Task { await updater.check(installIfFound: true) } } label: {
             HStack(spacing: 4) {
-                Text("v\(Updater.currentVersion)")
+                Text("v\(Updater.displayVersion)")
                 switch updater.status {
                 case .checking: ProgressView().controlSize(.mini)
                 case .installing: Text(L("updating"))

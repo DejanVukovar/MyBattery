@@ -1,6 +1,34 @@
 import Charts
 import SwiftUI
 
+/// Settings > Updates: how often to check and when to install.
+struct UpdateScheduleRows: View {
+    let enabled: Bool
+    let installing: Bool
+    @AppStorage(Updater.frequencyKey) private var every = 6
+    @AppStorage(Updater.windowKey) private var window = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Picker(L("upd_freq"), selection: $every) {
+                Text(L("upd_f4")).tag(6)
+                Text(L("upd_f1")).tag(24)
+                Text(L("upd_f7")).tag(168)
+            }
+            .disabled(!enabled)
+            Picker(L("upd_when"), selection: $window) {
+                Text(L("upd_any")).tag(0)
+                Text(L("upd_night")).tag(1)
+                Text(L("upd_morning")).tag(2)
+                Text(L("upd_afternoon")).tag(3)
+                Text(L("upd_evening")).tag(4)
+            }
+            .disabled(!installing)
+            Text(L("upd_hint")).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 // MARK: - Overview
 
 struct OverviewView: View {
@@ -65,6 +93,13 @@ func conditionText(_ c: BatteryDetails.Condition?) -> String {
     case .service: return L("cond_service")
     case nil: return ""
     }
+}
+
+/// "3 Dec 08:30–13:59", or "2 Dec 16:46 – 4 Dec 08:43" when the session went over midnight.
+func sessionSpan(_ s: Session) -> String {
+    Calendar.current.isDate(s.start, inSameDayAs: s.end)
+        ? "\(Fmt.day(s.start)) \(Fmt.time(s.start))–\(Fmt.time(s.end))"
+        : "\(Fmt.day(s.start)) \(Fmt.time(s.start)) – \(Fmt.day(s.end)) \(Fmt.time(s.end))"
 }
 
 /// Overview: how long a full charge lasts in real use (last 30 days, else all time).
@@ -287,7 +322,7 @@ struct HistoryView: View {
                 ForEach(tracker.recentSessions) { s in
                     Button { tracker.openSessionDetail(s) } label: {
                         HStack {
-                            Text("\(Fmt.day(s.start)) \(Fmt.time(s.start))–\(Fmt.time(s.end))")
+                            Text(sessionSpan(s))
                             Spacer()
                             Text(L("sess_awake_dur", Fmt.duration(s.duration))).foregroundStyle(.secondary)
                             Text("\(s.startPercent)% → \(s.endPercent)%").frame(width: 82, alignment: .trailing)
@@ -669,9 +704,10 @@ struct SettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             SectionTitle(L("updates_title"))
-            InfoRow(L("version"), Updater.currentVersion)
+            InfoRow(L("version"), Updater.displayVersion)
             Toggle(L("auto_check"), isOn: $autoCheckUpdates)
             Toggle(L("auto_install"), isOn: $autoInstallUpdates).disabled(!autoCheckUpdates)
+            UpdateScheduleRows(enabled: autoCheckUpdates, installing: autoCheckUpdates && autoInstallUpdates)
             HStack {
                 Button(L("check_now")) { Task { await updater.check(installIfFound: false) } }
                     .disabled(updater.status == .checking || updater.status == .installing)

@@ -123,7 +123,7 @@ struct SessionDetailView: View {
                 SectionTitle(L("sess_recent"))
                 ForEach(Array(recent)) { r in
                     Button { tracker.openSessionDetail(r) } label: { HStack {
-                        Text("\(Fmt.day(r.start)) \(Fmt.time(r.start))")
+                        Text(sessionSpan(r)).lineLimit(1).minimumScaleFactor(0.8)
                         Spacer()
                         Text(Fmt.duration(r.awakeSeconds))
                             .help("\(L("sess_awake")) \(Fmt.duration(r.awakeSeconds)) · \(L("sess_off")) \(Fmt.duration(r.offSeconds)) · \(L("sess_total")) \(Fmt.duration(r.totalSeconds))")
