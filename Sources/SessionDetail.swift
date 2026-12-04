@@ -12,8 +12,9 @@ struct SessionDetailView: View {
     @ObservedObject var tracker: Tracker
 
     var body: some View {
-        let live = tracker.openSession
-        if let s = live ?? tracker.lastClosedSession {
+        let picked = tracker.detailSessionID.flatMap { id in tracker.store.sessions.first { $0.id == id } }
+        let live = picked.map { $0.isOpen ? tracker.openSession : nil } ?? tracker.openSession
+        if let s = live ?? picked ?? tracker.lastClosedSession {
             TimelineView(.periodic(from: .now, by: 30)) { ctx in
                 content(s, live: live != nil, now: ctx.date)
             }
@@ -33,7 +34,7 @@ struct SessionDetailView: View {
     }
 
     private var back: some View {
-        Button { tracker.showSessionDetail = false } label: {
+        Button { tracker.showSessionDetail = false; tracker.detailSessionID = nil } label: {
             Label(L("back"), systemImage: "chevron.left").font(.callout.weight(.medium))
         }
         .buttonStyle(.plain)
@@ -121,7 +122,7 @@ struct SessionDetailView: View {
             if !recent.isEmpty {
                 SectionTitle(L("sess_recent"))
                 ForEach(Array(recent)) { r in
-                    HStack {
+                    Button { tracker.openSessionDetail(r) } label: { HStack {
                         Text("\(Fmt.day(r.start)) \(Fmt.time(r.start))")
                         Spacer()
                         Text(Fmt.duration(r.awakeSeconds))
@@ -132,6 +133,9 @@ struct SessionDetailView: View {
                             .foregroundStyle(.secondary).frame(width: 52, alignment: .trailing)
                     }
                     .font(.callout.monospacedDigit())
+                    .contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(r.id == s.id ? Color.accentColor : Color.primary)
                 }
             }
         }

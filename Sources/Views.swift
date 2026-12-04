@@ -29,10 +29,12 @@ struct OverviewView: View {
                          value: Fmt.duration(t.batterySeconds),
                          caption: "\(L("asleep")) \(Fmt.duration(t.sleepSeconds))")
                 StatCard(icon: "battery.25", color: Accent.discharge, title: L("discharge_cycles"),
-                         value: Fmt.number(tracker.dischargeCycles, digits: 2),
-                         caption: L("discharge_hint", "\(Int(tracker.store.totalDrainedPercent))",
+                         value: Fmt.number(tracker.dischargeCycles, digits: 1),
+                         caption: L("discharge_hint2", Fmt.number(tracker.dischargeCycles, digits: 1),
                                     Fmt.fullDate(tracker.store.firstLaunch)))
             }
+
+            FullChargeCard(tracker: tracker)
 
             LowPowerBanner(tracker: tracker)
             AveragePowerCard(tracker: tracker)
@@ -62,6 +64,32 @@ func conditionText(_ c: BatteryDetails.Condition?) -> String {
     case .poor: return L("cond_poor")
     case .service: return L("cond_service")
     case nil: return ""
+    }
+}
+
+/// Overview: how long a full charge lasts in real use (last 30 days, else all time).
+struct FullChargeCard: View {
+    @ObservedObject var tracker: Tracker
+    var body: some View {
+        let r30 = tracker.runtime(lastDays: 30)
+        let r = r30.fullChargeSeconds != nil ? r30 : tracker.runtimeAllTime
+        HStack(spacing: 10) {
+            Image(systemName: "gauge.with.dots.needle.67percent").font(.title2).foregroundStyle(.green)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(L("full_charge_runtime")).font(.caption).foregroundStyle(.secondary)
+                Text(r.fullChargeSeconds.map { Fmt.duration($0) } ?? L("collecting_short"))
+                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+            }
+            Spacer()
+            if let p = r.percentPerHour {
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(Fmt.number(p, digits: 1) + " %/h").font(.callout.weight(.medium)).monospacedDigit()
+                    Text(L("last_30")).font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(10)
+        .glassCard(cornerRadius: 12, tint: .green)
     }
 }
 
@@ -257,14 +285,19 @@ struct HistoryView: View {
                 Text(L("no_sessions")).font(.callout).foregroundStyle(.secondary)
             } else {
                 ForEach(tracker.recentSessions) { s in
-                    HStack {
-                        Text("\(Fmt.day(s.start)) \(Fmt.time(s.start))–\(Fmt.time(s.end))")
-                        Spacer()
-                        Text(Fmt.duration(s.duration)).foregroundStyle(.secondary)
-                        Text("\(s.startPercent)% → \(s.endPercent)%").frame(width: 90, alignment: .trailing)
-                        Circle().fill(s.isOpen ? Color.green : Color.clear).frame(width: 6, height: 6)
+                    Button { tracker.openSessionDetail(s) } label: {
+                        HStack {
+                            Text("\(Fmt.day(s.start)) \(Fmt.time(s.start))–\(Fmt.time(s.end))")
+                            Spacer()
+                            Text(L("sess_awake_dur", Fmt.duration(s.duration))).foregroundStyle(.secondary)
+                            Text("\(s.startPercent)% → \(s.endPercent)%").frame(width: 82, alignment: .trailing)
+                            Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
+                        }
+                        .font(.callout.monospacedDigit())
+                        .contentShape(Rectangle())
                     }
-                    .font(.callout.monospacedDigit())
+                    .buttonStyle(.plain)
+                    .help(L("sess_details"))
                 }
             }
 
@@ -333,12 +366,10 @@ struct StatsView: View {
             Divider().padding(.vertical, 4)
             RecordsView(tracker: tracker)
             Divider().padding(.vertical, 4)
-            Divider().padding(.vertical, 4)
             InfoRow(L("days_collected"), "\(tracker.store.days.count)")
             InfoRow(L("total_battery_time"), Fmt.duration(tracker.totalBatterySeconds))
             InfoRow(L("avg_battery_time"), tracker.avgBatteryTime30.map { Fmt.duration($0) } ?? "–")
-            InfoRow(L("total_drained"), "\(Int(tracker.store.totalDrainedPercent))%")
-            InfoRow(L("discharge_cycles"), Fmt.number(tracker.dischargeCycles, digits: 2))
+            InfoRow(L("discharge_cycles"), Fmt.number(tracker.dischargeCycles, digits: 1))
             InfoRow(L("avg_discharge_day"), Fmt.number(tracker.avgDischargeCyclesPerDay, digits: 2))
             InfoRow(L("total_charges"), "\(tracker.store.chargeCount)")
             InfoRow(L("avg_days_cycle"), tracker.avgDaysPerCycle.map { Fmt.number($0, digits: 1) } ?? "–")
@@ -350,7 +381,7 @@ struct StatsView: View {
             }
             InfoRow(L("min_capacity"), tracker.minCapacity.map { "\($0) mAh" } ?? "–")
             InfoRow(L("max_capacity"), tracker.maxCapacity.map { "\($0) mAh" } ?? "–")
-            InfoRow(L("cap_loss_day"), tracker.capacityLossPerDay.map { Fmt.number($0, digits: 1) + " mAh" } ?? "–")
+            InfoRow(L("cap_loss_day"), tracker.capacityLossPerDay.map { $0 > 0.05 ? Fmt.number($0, digits: 1) + " mAh" : L("no_loss_yet") } ?? L("collecting"))
             InfoRow(L("health80_title"), tracker.health80Text)
 
             if cycles.count < 2 {
@@ -752,6 +783,10 @@ struct AboutView: View {
                 } label: { Image(systemName: copied ? "checkmark" : "doc.on.doc") }
                 .buttonStyle(.borderless)
             }
+            Link(destination: SystemInfo.facebook) {
+                Label("Facebook", systemImage: "person.2.fill")
+            }
+            .font(.callout)
 
 
             Text("© 2026 \(SystemInfo.author). \(L("rights"))")
@@ -1208,7 +1243,7 @@ struct SinceUnplugView: View {
     @ObservedObject var tracker: Tracker
 
     var body: some View {
-        Button { tracker.showSessionDetail.toggle() } label: { content }
+        Button { tracker.detailSessionID = nil; tracker.showSessionDetail.toggle() } label: { content }
             .buttonStyle(.plain)
             .help(L("sess_details"))
     }

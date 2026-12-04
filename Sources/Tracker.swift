@@ -14,6 +14,13 @@ final class Tracker: ObservableObject {
     @Published var lowPowerError: String?
     /// Shows the detail view of the battery session in progress (or the last one).
     @Published var showSessionDetail = false
+    /// Session picked in a list for the detail view (nil = the current or last one).
+    @Published var detailSessionID: UUID?
+
+    func openSessionDetail(_ s: Session) {
+        detailSessionID = s.id
+        showSessionDetail = true
+    }
     /// Low Power setting per power source, read in the background (nil = not reported).
     @Published private(set) var modeSettings: (battery: Bool?, adapter: Bool?) = (nil, nil)
     @Published private(set) var modeBusy = false

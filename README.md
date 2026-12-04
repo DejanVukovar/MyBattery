@@ -81,6 +81,10 @@ One key works on one Mac. To move it to another Mac, click **Remove key** on the
 
 *The Pro features are not open source. This repository contains the free part of My Battery under the MIT license. The release downloads include the Pro features.*
 
+## Follow My Battery
+
+News and tips on Facebook: [My Battery on Facebook](https://www.facebook.com/profile.php?id=61596785024731)
+
 ## Requirements
 
 - macOS 13 Ventura or later. The glass look needs macOS 26 or later.

@@ -4,6 +4,7 @@ import IOKit
 enum SystemInfo {
     static let author = "Dejan Njegić"
     static let email = "dejan.njegic@hotmail.com"
+    static let facebook = URL(string: "https://www.facebook.com/profile.php?id=61596785024731")!
     static let appName = "My Battery"
 
     static var appVersion: String {

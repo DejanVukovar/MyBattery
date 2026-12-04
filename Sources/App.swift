@@ -110,7 +110,13 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            HeaderView(tracker: tracker)
+            Group {
+                if tab != .overview || tracker.showSessionDetail {
+                    CompactHeader(tracker: tracker)
+                } else {
+                    HeaderView(tracker: tracker)
+                }
+            }
                 .id("header-\(lang)")
 
             Picker("", selection: $tab) {
@@ -151,7 +157,7 @@ struct ContentView: View {
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
             }
-            .frame(height: 400)
+            .frame(height: tab != .overview || tracker.showSessionDetail ? 560 : 400)
             .animation(.easeInOut(duration: 0.25), value: tracker.showSessionDetail)
             .onChange(of: tab) { _ in tracker.showSessionDetail = false }
             .animation(.easeInOut(duration: 0.25), value: tab)
@@ -176,6 +182,30 @@ struct ContentView: View {
                        startPoint: .topLeading, endPoint: .bottomTrailing)
             .background(.ultraThinMaterial)
             .ignoresSafeArea()
+    }
+}
+
+/// Small one-line header for the tabs other than Overview, so their content gets the room.
+struct CompactHeader: View {
+    @ObservedObject var tracker: Tracker
+    var body: some View {
+        if let d = tracker.details {
+            let color: Color = tracker.shownLowPower ? .yellow : (d.percent < 20 && !d.isCharging ? .red : .green)
+            HStack(spacing: 10) {
+                ZStack {
+                    Circle().stroke(color.opacity(0.18), lineWidth: 5)
+                    Circle().trim(from: 0, to: CGFloat(max(0, min(100, d.percent))) / 100)
+                        .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text("\(d.percent)%").font(.system(size: 13, weight: .bold, design: .rounded)).monospacedDigit()
+                }
+                .frame(width: 46, height: 46)
+                if d.isCharging { Image(systemName: "bolt.fill").foregroundStyle(color) }
+                Text(HeaderView(tracker: tracker).statusText(d))
+                    .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                Spacer()
+            }
+        }
     }
 }
 
@@ -228,7 +258,7 @@ struct HeaderView: View {
         .animation(.easeInOut(duration: 0.25), value: on)
     }
 
-    private func statusText(_ d: BatteryDetails) -> String {
+    func statusText(_ d: BatteryDetails) -> String {
         switch d.state {
         case .battery:
             if let m = d.timeToEmpty { return L("state_battery") + " · " + L("time_left", Fmt.duration(Double(m) * 60)) }

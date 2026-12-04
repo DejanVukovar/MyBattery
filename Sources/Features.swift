@@ -267,7 +267,7 @@ struct MonthReportView: View {
             Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 6) {
                 row(L("total_battery_time"), Fmt.duration(stats.reduce(0) { $0 + $1.batterySeconds }))
                 row(L("asleep"), Fmt.duration(stats.reduce(0) { $0 + $1.sleepSeconds }))
-                row(L("total_drained"), "\(Int(stats.reduce(0) { $0 + $1.drainedPercent }))%")
+                row(L("discharge_cycles"), Fmt.number(stats.reduce(0) { $0 + $1.drainedPercent } / 100, digits: 1))
                 row(L("charged"), "\(Int(stats.reduce(0) { $0 + $1.chargedPercent }))%")
                 row(L("total_charges"), "\(stats.reduce(0) { $0 + $1.chargeCount })")
                 row(L("full_charge_runtime"), runtime.fullChargeSeconds.map { Fmt.duration($0) } ?? "–")
