@@ -59,6 +59,20 @@ final class Tracker: ObservableObject {
             store = Store()
         }
 
+        // 3.6b: power blips of a few seconds were saved as battery sessions ("0m, 39% → 39%"). Drop them once.
+        if !UserDefaults.standard.bool(forKey: "blipSessionsCleaned") {
+            // Each blip also counted as a new charge when the power came back.
+            for b in store.sessions where !b.isOpen && Self.isBlip(b) {
+                let key = DayKey.of(b.end)
+                if let c = store.days[key]?.chargeCount, c > 1 {
+                    store.days[key]?.chargeCount = c - 1
+                    store.chargeCount = max(0, store.chargeCount - 1)
+                }
+            }
+            store.sessions.removeAll { !$0.isOpen && Self.isBlip($0) }
+            UserDefaults.standard.set(true, forKey: "blipSessionsCleaned")
+        }
+
         // A session left open when the app last quit is closed at its last known time.
         let now = Date()
         let d = BatteryReader.read()
@@ -206,7 +220,8 @@ final class Tracker: ObservableObject {
     var cycleEstimate: CycleEstimate? {
         let s = cycleSnapshots
         guard let first = s.first, let last = s.last else { return nil }
-        let days = last.date.timeIntervalSince(first.date) / 86400
+        // Days with data, counted inclusively: 28 Nov … 4 Dec is 7 days (snapshot dates are midnights).
+        let days = last.date.timeIntervalSince(first.date) / 86400 + 1
         let gained = last.value - first.value
         guard days >= 7, gained >= 1 else { return nil }
         return CycleEstimate(perDay: Double(gained) / days, target: details?.designCycleCount ?? 1000,
@@ -223,7 +238,7 @@ final class Tracker: ObservableObject {
     var avgDaysPerCycle: Double? {
         let s = cycleSnapshots
         guard let first = s.first, let last = s.last, last.value > first.value else { return nil }
-        let days = max(1, last.date.timeIntervalSince(first.date) / 86400)
+        let days = last.date.timeIntervalSince(first.date) / 86400 + 1
         return days / Double(last.value - first.value)
     }
 
@@ -333,12 +348,14 @@ final class Tracker: ObservableObject {
 
         if state != lastState {
             changed = true
+            var blip = false
             if state == .battery, let p {
                 startSession(at: now, percent: p)
             } else if lastState == .battery {
-                closeSession(at: now, percent: p ?? lastPercent ?? 0)
+                blip = closeSession(at: now, percent: p ?? lastPercent ?? 0)
             }
-            if state == .charging && lastState != .charging { countCharge(at: now) }
+            // A power blip of a few seconds (loose cable, the charge helper's adapter pulse) is no new charge.
+            if state == .charging && lastState != .charging && !blip { countCharge(at: now) }
         } else if state == .battery, let p {
             updateOpenSession(at: now, percent: p)
         }
@@ -426,7 +443,7 @@ final class Tracker: ObservableObject {
                 notify(title: L("sleep_drain_title", "\(drained)%"),
                        body: L("sleep_drain_body", Fmt.duration(now.timeIntervalSince(start))))
             }
-            if now.timeIntervalSince(start) > 30 {
+            if now.timeIntervalSince(start) >= 60 {
                 store.sleeps.append(SleepEvent(sleep: start, wake: now,
                                                onBattery: sleepState == .battery, drained: drained))
                 if store.sleeps.count > 500 { store.sleeps.removeFirst(store.sleeps.count - 500) }
@@ -519,11 +536,23 @@ final class Tracker: ObservableObject {
         store.sessions[i].endPercent = percent
     }
 
-    private func closeSession(at date: Date, percent: Int) {
-        guard let i = store.sessions.lastIndex(where: { $0.isOpen }) else { return }
+    /// Closes the open battery session. Returns true when it was only a power blip (under a minute,
+    /// nothing drained, no sleep): such a "session" is dropped from the history.
+    @discardableResult
+    private func closeSession(at date: Date, percent: Int) -> Bool {
+        guard let i = store.sessions.lastIndex(where: { $0.isOpen }) else { return false }
         store.sessions[i].end = date
         store.sessions[i].endPercent = percent
         store.sessions[i].isOpen = false
+        if Self.isBlip(store.sessions[i]) {
+            store.sessions.remove(at: i)
+            return true
+        }
+        return false
+    }
+
+    static func isBlip(_ s: Session) -> Bool {
+        s.end.timeIntervalSince(s.start) < 60 && s.endPercent >= s.startPercent && s.sleepSeconds == 0 && s.pausedSeconds == 0
     }
 
     // MARK: - Notifications

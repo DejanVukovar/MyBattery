@@ -220,23 +220,25 @@ final class Updater: ObservableObject {
         return L("update_failed", e.localizedDescription)
     }
 
-    /// "2.10" > "2.9"; missing parts count as 0.
-    /// Compares versions like 3.2.3, 3.2.3a, 3.2.4: numbers first, then a letter suffix ("" < "a" < "b").
-    /// So 3.2.4 > 3.2.3a > 3.2.3 > 3.2.2.
+    /// Compares versions like 3.6, 3.6a, 3.6.1: all numbers first (missing parts count as 0), then the
+    /// letter of a corrected build ("" < "a" < "b"). So 3.7 > 3.6.1a > 3.6.1 > 3.6b > 3.6a > 3.6, and
+    /// "2.10" > "2.9". (Before 3.6b the letter was compared part by part, so 3.6.1 counted as older than 3.6a.)
     static func isNewer(_ a: String, than b: String) -> Bool {
-        func parts(_ v: String) -> [(Int, String)] {
-            v.split(separator: ".").map { c in
+        func parts(_ v: String) -> (nums: [Int], letter: String) {
+            var nums: [Int] = [], letter = ""
+            for c in v.split(separator: ".") {
                 let digits = c.prefix { $0.isNumber }
-                return (Int(digits) ?? 0, String(c.dropFirst(digits.count)).lowercased())
+                nums.append(Int(digits) ?? 0)
+                letter = String(c.dropFirst(digits.count)).lowercased()
             }
+            return (nums, letter)
         }
         let pa = parts(a), pb = parts(b)
-        for i in 0..<max(pa.count, pb.count) {
-            let x = i < pa.count ? pa[i] : (0, ""), y = i < pb.count ? pb[i] : (0, "")
-            if x.0 != y.0 { return x.0 > y.0 }
-            if x.1 != y.1 { return x.1 > y.1 }
+        for i in 0..<max(pa.nums.count, pb.nums.count) {
+            let x = i < pa.nums.count ? pa.nums[i] : 0, y = i < pb.nums.count ? pb.nums[i] : 0
+            if x != y { return x > y }
         }
-        return false
+        return pa.letter > pb.letter
     }
 
     /// Runs a command off the main thread.
