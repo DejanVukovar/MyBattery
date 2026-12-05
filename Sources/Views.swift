@@ -474,6 +474,33 @@ struct SystemView: View {
 
 // MARK: - Settings
 
+/// The pages of Settings.
+enum SettingsPage: String, CaseIterable, Identifiable {
+    case general, energy, alerts, tools, updates
+    var id: String { rawValue }
+    var icon: String {
+        switch self {
+        case .general: return "gearshape"
+        case .energy: return "leaf"
+        case .alerts: return "bell.badge"
+        case .tools: return "wrench.and.screwdriver"
+        case .updates: return "arrow.triangle.2.circlepath"
+        }
+    }
+    var title: String {
+        switch self {
+        case .general: return L("set_general")
+        case .energy: return L("set_energy")
+        case .alerts: return L("notifications")
+        case .tools: return L("tools")
+        case .updates: return L("updates_title")
+        }
+    }
+    static func visible(modeSupported: Bool) -> [SettingsPage] {
+        allCases.filter { $0 != .energy || modeSupported }
+    }
+}
+
 struct SettingsView: View {
     @ObservedObject var tracker: Tracker
     @AppStorage(Settings.notifyHot) private var notifyHot = true
@@ -531,10 +558,87 @@ struct SettingsView: View {
         .lineLimit(1)
     }
 
+    @AppStorage("settingsPage") private var page = SettingsPage.general.rawValue
+
+    /// Settings are split into pages (small tabs at the top), so each fits without much scrolling.
     var body: some View {
+        let pages = SettingsPage.visible(modeSupported: modeSupported)
+        let current = pages.first { $0.rawValue == page } ?? .general
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 4) {
+                ForEach(pages) { p in
+                    Button { page = p.rawValue } label: {
+                        VStack(spacing: 3) {
+                            Image(systemName: p.icon).font(.system(size: 15, weight: .medium))
+                            Text(p.title).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .frame(maxWidth: .infinity).padding(.vertical, 6)
+                        .foregroundStyle(p == current ? Color.accentColor : Color.secondary)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(p == current ? Color.accentColor.opacity(0.15) : Color.clear))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(p.title)
+                }
+            }
+            Divider()
+            switch current {
+            case .general: generalPage
+            case .energy: energyPage
+            case .alerts: alertsPage
+            case .tools: toolsPage
+            case .updates: updatesPage
+            }
+        }
+        .onAppear(perform: readMode)
+    }
+
+    @ViewBuilder private var generalPage: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker(L("language"), selection: $lang) {
+                ForEach(Lang.allCases) { l in Text(l.nativeName).tag(l.rawValue) }
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L("menu_bar"))
+                LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                          alignment: .leading, spacing: 4) {
+                    menuItem("symbol", L("mb_symbol"))
+                    menuItem("percent", L("mb_percent"))
+                    menuItem("remaining", L("mb_remaining"))
+                    menuItem("today", L("mb_today"))
+                    menuItem("since", L("mb_since"))
+                }
+            }
+
+            Picker(L("temp_unit"), selection: $tempUnit) {
+                Text("°C").tag("c")
+                Text("°F").tag("f")
+            }
+            .pickerStyle(.segmented)
+
+            Toggle(L("launch_at_login"), isOn: $launchAtLogin)
+                .onChange(of: launchAtLogin) { on in
+                    do {
+                        try LoginItem.set(on)
+                        loginError = nil
+                    } catch {
+                        loginError = L("login_error", error.localizedDescription)
+                        launchAtLogin = LoginItem.isEnabled
+                    }
+                }
+            if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
+
+            SectionTitle(L("hotkeys_title"))
+            hotkeyRow(L("hotkey_open"), on: $hotkeyOpen, key: $hotkeyOpenKey)
+            hotkeyRow(L("hotkey_lp"), on: $hotkeyLowPower, key: $hotkeyLowPowerKey)
+        }
+    }
+
+    @ViewBuilder private var energyPage: some View {
         VStack(alignment: .leading, spacing: 10) {
             if modeSupported {
-                SectionTitle(L("energy_mode")).padding(.top, -6)
+                SectionTitle(L("energy_mode"))
                 Picker(L("state_battery"), selection: $lowBattery) {
                     Text(L("mode_auto")).tag(false)
                     Text(L("mode_low")).tag(true)
@@ -576,42 +680,11 @@ struct SettingsView: View {
                 }
                 if let modeMessage { Text(modeMessage).font(.caption).foregroundStyle(.red) }
             }
+        }
+    }
 
-            Divider()
-            Picker(L("language"), selection: $lang) {
-                ForEach(Lang.allCases) { l in Text(l.nativeName).tag(l.rawValue) }
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(L("menu_bar"))
-                LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
-                          alignment: .leading, spacing: 4) {
-                    menuItem("symbol", L("mb_symbol"))
-                    menuItem("percent", L("mb_percent"))
-                    menuItem("remaining", L("mb_remaining"))
-                    menuItem("today", L("mb_today"))
-                    menuItem("since", L("mb_since"))
-                }
-            }
-
-            Picker(L("temp_unit"), selection: $tempUnit) {
-                Text("°C").tag("c")
-                Text("°F").tag("f")
-            }
-            .pickerStyle(.segmented)
-
-            Toggle(L("launch_at_login"), isOn: $launchAtLogin)
-                .onChange(of: launchAtLogin) { on in
-                    do {
-                        try LoginItem.set(on)
-                        loginError = nil
-                    } catch {
-                        loginError = L("login_error", error.localizedDescription)
-                        launchAtLogin = LoginItem.isEnabled
-                    }
-                }
-            if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
-
+    @ViewBuilder private var alertsPage: some View {
+        VStack(alignment: .leading, spacing: 10) {
             SectionTitle(L("notifications"))
             Toggle(L("notify_full"), isOn: $notifyFull)
             Toggle(L("notify_rise", "80"), isOn: $notify80)
@@ -661,7 +734,11 @@ struct SettingsView: View {
                 }
                 .padding(.leading, 20)
             }
+        }
+    }
 
+    @ViewBuilder private var toolsPage: some View {
+        VStack(alignment: .leading, spacing: 10) {
             SectionTitle(L("tools"))
             Toggle(L("mini_window"), isOn: $miniWindow)
                 .onChange(of: miniWindow) { on in MiniWindow.shared.setVisible(on) }
@@ -702,7 +779,11 @@ struct SettingsView: View {
             }
             Text(L("reset_note")).font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
 
+    @ViewBuilder private var updatesPage: some View {
+        VStack(alignment: .leading, spacing: 10) {
             SectionTitle(L("updates_title"))
             InfoRow(L("version"), Updater.displayVersion)
             Toggle(L("auto_check"), isOn: $autoCheckUpdates)
@@ -729,12 +810,7 @@ struct SettingsView: View {
             if let last = updater.lastCheck {
                 Text(L("last_check", "\(Fmt.day(last)) \(Fmt.time(last))")).font(.caption2).foregroundStyle(.secondary)
             }
-
-            SectionTitle(L("hotkeys_title"))
-            hotkeyRow(L("hotkey_open"), on: $hotkeyOpen, key: $hotkeyOpenKey)
-            hotkeyRow(L("hotkey_lp"), on: $hotkeyLowPower, key: $hotkeyLowPowerKey)
         }
-        .onAppear(perform: readMode)
     }
 
     private func hotkeyRow(_ title: String, on: Binding<Bool>, key: Binding<String>) -> some View {
