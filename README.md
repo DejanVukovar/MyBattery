@@ -1,8 +1,10 @@
-# My Battery
+# CoreWatt (formerly My Battery)
 
-A free menu bar app for macOS that shows how your MacBook's battery is really doing: how long it lasts in real use, how it ages, what drains it, and how much Low Power Mode saves you.
+A free menu bar app for macOS that shows how your MacBook's battery is really doing: how long it lasts in real use, how it ages, what drains it, and how much Low Power Mode saves you. It also works on Mac mini, iMac, Mac Studio and Mac Pro, with different features: power draw, electricity use and cost, CPU, GPU, memory, temperatures and fan.
 
-<p align="center"><img src="docs/screenshot-overview.png" alt="My Battery overview" width="360"></p>
+> **My Battery is now CoreWatt.** Since version 3.8 the app has a new name and icon. Existing installs update on their own and keep all settings, history and the Pro license.
+
+<p align="center"><img src="docs/screenshot-overview.png" alt="CoreWatt overview" width="360"></p>
 
 ## Screenshots
 
@@ -14,9 +16,9 @@ A free menu bar app for macOS that shows how your MacBook's battery is really do
   <img src="docs/screenshot-stats.png" alt="Runtime report and Low Power savings" width="260">
 </p>
 
-## Why My Battery?
+## Why CoreWatt?
 
-Most battery apps show the numbers macOS already knows: percent, cycles and health. My Battery tells you what those numbers **mean in your real use**, and how they change over time.
+Most battery apps show the numbers macOS already knows: percent, cycles and health. CoreWatt tells you what those numbers **mean in your real use**, and how they change over time.
 
 - **Real-use runtime, like a car's fuel consumption.** It measures how long a full charge actually lasts in your daily use, with sleep left out. A monthly history shows how that runtime shrinks as the battery ages.
 - **It shows what Low Power Mode is worth.** It compares your drain with and without Low Power Mode and shows the extra hours you gained: today, this month and this year.
@@ -59,15 +61,15 @@ Most battery apps show the numbers macOS already knows: percent, cycles and heal
 - **Extras**: a floating mini window, global shortcuts (⌃⌥B open, ⌃⌥L Low Power) and launch at login.
 - **Languages**: 14 (English, Srpski, Hrvatski, Deutsch, Français, Español, Italiano, Português, Русский, 中文, 日本語, 한국어, Türkçe, Polski) and light/dark mode.
 
-## My Battery Pro
+## CoreWatt Pro
 
-My Battery 3.0 includes **My Battery Pro** features. You can try them free for 15 days, and then unlock them with a license key (10 €, one-time, no subscription).
+CoreWatt includes **CoreWatt Pro** features. You can try them free for 15 days, and then unlock them with a license key (10 €, one-time, no subscription).
 
 - **Charge limit.** Keep the battery at a level you choose, such as 80%, to slow down battery aging. It needs a Mac with Apple Silicon.
 - **Heat protection, top up and discharge.** Pause charging when the battery is warm, charge to 100% once for a trip, or run down to the limit while plugged in.
 - **Calibration, schedule, MagSafe light and power flow.** Calibrate the battery on demand or every month, charge to 100% on a chosen day and time, show the charge state on the MagSafe light, and see how power flows between the charger, the Mac and the battery.
 - **Car look and electricity cost.** Switch the app to a car-dashboard look, and see how much energy your Mac draws from the charger, what it costs, the CO₂ for your country and how much the charge limit saves.
-- **Quick control.** Change the limit right from the menu bar (80 / 90 / 100%), or from Shortcuts with the "Open URL" action:
+- **Quick control.** Change the limit right from the menu bar (80 / 90 / 100%), or from Shortcuts with the "Open URL" action (`corewatt://` works the same as `mybattery://`):
   - `mybattery://limit?value=80`: set the limit (50 to 95; `100` turns it off)
   - `mybattery://topup`: charge to 100% once
   - `mybattery://discharge`: run from the battery down to the limit
@@ -76,17 +78,17 @@ My Battery 3.0 includes **My Battery Pro** features. You can try them free for 1
 - **Month comparison and SSD health.** This month vs last month (battery time, drain, electricity and cost), the health of the internal SSD, and the battery temperature in the menu bar.
 - **On Mac mini, iMac and Mac Studio:** see the Pro list under Requirements.
 
-The 15-day trial can be used once per Mac. Everything else in My Battery stays free, forever, also after the trial ends.
+The 15-day trial can be used once per Mac. Everything else in CoreWatt stays free, forever, also after the trial ends.
 
-**How to buy:** click **Buy Pro** in **Settings › My Battery Pro**. You pay once through Polar (polar.sh) and get your license key right after the payment. Paste it into the app and Pro is unlocked.
+**How to buy:** click **Buy Pro** in **Settings › CoreWatt Pro**. You pay once through Polar (polar.sh) and get your license key right after the payment. Paste it into the app and Pro is unlocked.
 
 One key works on one Mac. To move it to another Mac, click **Remove key** on the old one first.
 
 *One download includes both the free and the Pro features.*
 
-## Follow My Battery
+## Follow CoreWatt
 
-News and tips on Facebook: [My Battery on Facebook](https://www.facebook.com/profile.php?id=61596785024731)
+News and tips on Facebook: [CoreWatt on Facebook](https://www.facebook.com/profile.php?id=61596785024731)
 
 ## Requirements
 
@@ -98,23 +100,23 @@ News and tips on Facebook: [My Battery on Facebook](https://www.facebook.com/pro
 ## Install
 
 1. Download `MyBattery-x.y.dmg` from [Releases](../../releases). Download the .dmg. The .sha256 is only for verifying the file.
-2. Open it and drag **My Battery** into **Applications**.
-3. Start My Battery from Applications. It runs in the menu bar and has no Dock icon.
+2. Open it and drag **CoreWatt** into **Applications**.
+3. Start CoreWatt from Applications. It runs in the menu bar and has no Dock icon.
 
 ### Opening an unsigned app
 
-My Battery isn't signed with an Apple Developer ID, so the first time you open it macOS will say it can't verify the developer. On macOS 15 and later, right-click › Open no longer gets around this. Instead:
+CoreWatt isn't signed with an Apple Developer ID, so the first time you open it macOS will say it can't verify the developer. On macOS 15 and later, right-click › Open no longer gets around this. Instead:
 
-1. Try to open My Battery once and close the warning.
+1. Try to open CoreWatt once and close the warning.
 2. Open **System Settings › Privacy & Security**.
-3. Scroll down to the message about "My Battery" and click **Open Anyway**.
+3. Scroll down to the message about "CoreWatt" and click **Open Anyway**.
 4. Confirm with your password or Touch ID.
 
 You only have to do this once.
 
 ## Updates
 
-My Battery updates itself. It checks right after it is installed and then once a week the [latest release](../../releases/latest) on GitHub. If a newer version is there, it downloads the `.dmg` over HTTPS and checks it against the `.sha256` file published with the release. Only if the two match does it replace the app and restart. Your data is never touched.
+CoreWatt updates itself. It checks right after it is installed and then once a week the [latest release](../../releases/latest) on GitHub. If a newer version is there, it downloads the `.dmg` over HTTPS and checks it against the `.sha256` file published with the release. Only if the two match does it replace the app and restart. Your data is never touched.
 
 You can turn automatic checking or installing off, or check manually, in **Settings › Updates**.
 
@@ -137,7 +139,7 @@ All your data stays on your Mac, in `~/Library/Application Support/MyBattery/dat
 
 The app connects to GitHub (`api.github.com` and `github.com` release downloads) to check for and download updates. You can turn this off in **Settings › Updates**.
 
-If you enter a license key (My Battery Pro), the app checks it with Polar (`api.polar.sh`), the shop that sells the keys: once when you activate it, then about once a day, and once more if you remove it. This check sends:
+If you enter a license key (CoreWatt Pro), the app checks it with Polar (`api.polar.sh`), the shop that sells the keys: once when you activate it, then about once a day, and once more if you remove it. This check sends:
 - the license key;
 - your Mac's name and model, so you can recognise the Mac among your activations;
 - an anonymous Mac ID (a one-way hash; the serial number never leaves your Mac) and the app version.
@@ -158,11 +160,13 @@ Copyright (c) 2026 Dejan Njegić. All rights reserved. The app is free to downlo
 
 ## Srpski
 
-**My Battery** je besplatna aplikacija za meni traku na macOS-u. Pokazuje koliko baterija tvog MacBook-a stvarno traje, kako stari, šta je najviše troši i koliko štednja energije produžava rad.
+**CoreWatt** (ranije My Battery) je besplatna aplikacija za meni traku na macOS-u. Pokazuje koliko baterija tvog MacBook-a stvarno traje, kako stari, šta je najviše troši i koliko štednja energije produžava rad. Radi i na Mac mini, iMac, Mac Studio i Mac Pro, sa drugačijim funkcijama: potrošnja i cena struje, procesor, grafika, memorija, temperature i ventilator.
 
-**Zašto My Battery?**
+Od verzije 3.8 My Battery se zove CoreWatt i ima novu ikonicu. Postojeće instalacije se same ažuriraju i zadržavaju sva podešavanja, istoriju i Pro licencu.
 
-Većina aplikacija za bateriju pokazuje ono što macOS već zna: procente, cikluse i zdravlje. My Battery pokazuje šta ti brojevi znače u tvom stvarnom korišćenju i kako se menjaju vremenom:
+**Zašto CoreWatt?**
+
+Većina aplikacija za bateriju pokazuje ono što macOS već zna: procente, cikluse i zdravlje. CoreWatt pokazuje šta ti brojevi znače u tvom stvarnom korišćenju i kako se menjaju vremenom:
 
 - **Stvarno trajanje baterije, kao potrošnja auta na 100 km.** Meri se koliko puna baterija zaista traje dok radiš, bez spavanja, i kako to trajanje opada iz meseca u mesec kako baterija stari.
 - **Koliko ti štednja energije stvarno donosi:** dodatni sati danas, ovog meseca i ove godine.
@@ -187,9 +191,9 @@ Većina aplikacija za bateriju pokazuje ono što macOS već zna: procente, ciklu
 
 **Instalacija**
 
-1. Preuzmi `.dmg` iz [Releases](../../releases), otvori ga i prevuci **My Battery** u **Applications**. Preuzmi .dmg; fajl .sha256 služi samo za proveru preuzetog fajla.
+1. Preuzmi `.dmg` iz [Releases](../../releases), otvori ga i prevuci **CoreWatt** u **Applications**. Preuzmi .dmg; fajl .sha256 služi samo za proveru preuzetog fajla.
 2. Pri prvom pokretanju macOS će upozoriti da aplikacija nije potpisana.
-3. Idi u **System Settings › Privacy & Security** i klikni **Open Anyway** pored poruke o "My Battery". To se radi samo jednom.
+3. Idi u **System Settings › Privacy & Security** i klikni **Open Anyway** pored poruke o "CoreWatt". To se radi samo jednom.
 
 **Štednja energije**
 
