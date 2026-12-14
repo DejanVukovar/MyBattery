@@ -76,6 +76,11 @@ CoreWatt includes **CoreWatt Pro** features. You can try them free for 15 days, 
   - `mybattery://calibrate`: start a calibration
 
 - **Month comparison and SSD health.** This month vs last month (battery time, drain, electricity and cost), the health of the internal SSD, and the battery temperature in the menu bar.
+- **Battery wear, measured by CoreWatt (Beta).** CoreWatt estimates capacity and wear itself from the current flowing in and out, with internal resistance, a wear forecast, a daily stress score, drain during sleep and a charger check.
+- **Draining faster than usual.** CoreWatt learns your usual drain and tells you when the battery drains clearly faster, and which apps are behind it.
+- **What's heating the Mac.** When the Mac is hot or working hard, CoreWatt explains the likely cause in plain words (Spotlight, Photos, iCloud Drive, a backup, an update, a browser tab or an app), with a tip.
+- **Devices.** Battery levels of your Bluetooth mouse, keyboard, trackpad and AirPods (left, right and case), with an alert at 10%.
+- **Backup and restore.** Keep all history and settings in iCloud Drive or on a USB drive, and restore them after a factory reset.
 - **On Mac mini, iMac and Mac Studio:** see the Pro list under Requirements.
 
 The 15-day trial can be used once per Mac. Everything else in CoreWatt stays free, forever, also after the trial ends.
@@ -87,6 +92,8 @@ One key works on one Mac. To move it to another Mac, click **Remove key** on the
 *One download includes both the free and the Pro features.*
 
 ## Follow CoreWatt
+
+Website: [dejanvukovar.github.io](https://dejanvukovar.github.io/)
 
 News and tips on Facebook: [CoreWatt on Facebook](https://www.facebook.com/profile.php?id=61596785024731)
 
