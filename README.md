@@ -34,6 +34,7 @@ Most battery apps show the numbers macOS already knows: percent, cycles and heal
   - A monthly calibration reminder.
 - **It shows which apps drain the battery,** in watts, without needing root.
 - **Free.** No subscription, no ads, no account and no tracking. All data stays on your Mac. The optional Pro features are a one-time purchase.
+- **Four designs.** Classic glass, Graphite (dark gray with one teal accent), White (warm paper white) and Black (an instrument look with amber values and a tick-mark ring). Pick one at the first launch or any time in Settings.
 - **Native, small and fast.** A ~2.5 MB universal app for Apple Silicon and Intel, written in Swift and SwiftUI, in 14 languages, with light and dark mode.
 - **Your data is yours.** Export everything to CSV, or get a monthly PDF report.
 
