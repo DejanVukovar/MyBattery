@@ -40,6 +40,9 @@ Most battery apps show the numbers macOS already knows: percent, cycles and heal
 
 ## Features
 
+- **Small or large window**: a small window under the menu bar icon, or a normal app window you can resize or use full screen.
+- **Simple or detailed view**: only the basics, or everything.
+- **Why isn't it charging?** The reason in plain words: your limit, heat, a weak charger, a full battery or macOS holding the charge.
 - **Battery at a glance**: a large ring with the charge level and time remaining. It is green normally, yellow in Low Power Mode and red below 20%.
 - **Battery details**: health %, condition, cycle count (e.g. "60 of 1000"), capacities in mAh, voltage, current, power in watts, temperature (°C/°F), power adapter and serial number.
 - **On battery since unplugging**: time and start % → now, for the current battery session. It survives restarts and ends only when you plug in. Click it for details: level chart, average W, runtime at this pace, top apps, and your last sessions.
@@ -67,6 +70,8 @@ Most battery apps show the numbers macOS already knows: percent, cycles and heal
 CoreWatt includes **CoreWatt Pro** features. You can try them free for 15 days, and then unlock them with a license key (10 €, one-time, no subscription).
 
 - **Charge limit.** Keep the battery at a level you choose, such as 80%, to slow down battery aging. It needs a Mac with Apple Silicon.
+- **Smart charging to 100%.** CoreWatt learns when you usually unplug and fills the battery shortly before that. The rest of the time it stays at your limit. Off until you turn it on.
+- **Weak charger alert.** A notification when the charger can't keep up with your Mac.
 - **Heat protection, top up and discharge.** Pause charging when the battery is warm, charge to 100% once for a trip, or run down to the limit while plugged in.
 - **Calibration, schedule, MagSafe light and power flow.** Calibrate the battery on demand or every month, charge to 100% on a chosen day and time, show the charge state on the MagSafe light, and see how power flows between the charger, the Mac and the battery.
 - **Car look and electricity cost.** Switch the app to a car-dashboard look, and see how much energy your Mac draws from the charger, what it costs, the CO₂ for your country and how much the charge limit saves.
