@@ -42,6 +42,7 @@ Most battery apps show the numbers macOS already knows: percent, cycles and heal
 
 - **Small or large window**: a small window under the menu bar icon, or a normal app window you can resize or use full screen.
 - **Simple or detailed view**: only the basics, or everything.
+- **Quick tour** on the first launch, in your language: what is what in about a minute. Skip it any time, or start it again in About.
 - **Why isn't it charging?** The reason in plain words: your limit, heat, a weak charger, a full battery or macOS holding the charge.
 - **Battery at a glance**: a large ring with the charge level and time remaining. It is green normally, yellow in Low Power Mode and red below 20%.
 - **Battery details**: health %, condition, cycle count (e.g. "60 of 1000"), capacities in mAh, voltage, current, power in watts, temperature (°C/°F), power adapter and serial number.
