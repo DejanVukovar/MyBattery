@@ -82,6 +82,9 @@ CoreWatt includes **CoreWatt Pro** features. You can try them free for 15 days, 
   - `mybattery://discharge`: run from the battery down to the limit
   - `mybattery://calibrate`: start a calibration
 
+- **Keep awake.** Keep the Mac awake for a time, until charging is done, while an app runs or while downloading, by hand or automatically. If you like, the mouse moves a little now and then, so chat apps don't show you as away.
+- **Progress of the current charge cycle.** See how far the current cycle has come and about how many percent are left until the count goes up.
+- **Statistics on desktop Macs.** Click CPU, GPU, memory, a temperature or the fan to see the last 24 hours and which apps were behind any moment.
 - **Month comparison and SSD health.** This month vs last month (battery time, drain, electricity and cost), the health of the internal SSD, and the battery temperature in the menu bar.
 - **Battery wear, measured by CoreWatt (Beta).** CoreWatt estimates capacity and wear itself from the current flowing in and out, with internal resistance, a wear forecast, a daily stress score, drain during sleep and a charger check.
 - **Draining faster than usual.** CoreWatt learns your usual drain and tells you when the battery drains clearly faster, and which apps are behind it.
